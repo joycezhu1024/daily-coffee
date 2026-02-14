@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一键咖啡灵签</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #fcf9f2; /* 温暖米色 */
+            color: #5d4037; /* 咖啡豆色 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        p.subtitle {
+            font-size: 14px;
+            color: #8d6e63;
+            margin-bottom: 40px;
+        }
+
+        /* 极简按钮组 */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        button {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            font-size: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #5d4037;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        button:active {
+            transform: scale(0.98);
+            background-color: #f5f5f5;
+        }
+
+        /* 选中状态 */
+        button.tired { border-left: 5px solid #5d4037; }
+        button.annoyed { border-left: 5px solid #ff7043; }
+        button.chill { border-left: 5px solid #81c784; }
+
+        /* 结果卡片 - 默认隐藏 */
+        #result-card {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(93, 64, 55, 0.15);
+            width: 100%;
+            max-width: 320px;
+            animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popUp {
+            from { opacity: 0; transform: scale(0.8) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .fortune-tag {
+            display: inline-block;
+            background-color: #d84315; /* 朱砂红 */
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .coffee-name {
+            font-size: 26px;
+            font-weight: 800;
+            margin: 10px 0;
+            color: #3e2723;
+        }
+
+        .healing-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #6d4c41;
+            margin-top: 15px;
+            border-top: 1px dashed #d7ccc8;
+            padding-top: 15px;
+        }
+
+        .cta-link {
+            display: block;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #a1887f;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="home">
+        <h1>☕ 今日咖啡灵签</h1>
+        <p class="subtitle">凭直觉选一个，宇宙会给你答案</p>
+        
+        <div class="btn-group">
+            <button class="tired" onclick="showResult('tired')">😩 累了 (Tired)</button>
+            <button class="annoyed" onclick="showResult('annoyed')">😤 烦了 (Annoyed)</button>
+            <button class="chill" onclick="showResult('chill')">😌 佛了 (Chill)</button>
+        </div>
+    </div>
+
+    <div id="result-card">
+        <div class="fortune-tag" id="fortune">大吉</div>
+        <div class="coffee-name" id="coffee">冰生椰拿铁</div>
+        <div class="healing-text" id="text">
+            没什么是一杯甜咖啡解决不了的。<br>如果有，那就两杯。
+        </div>
+
+        <div style="margin-top: 30px;">
+            <button onclick="location.reload()" style="padding: 10px; font-size: 14px; border: 1px solid #eee; background: #fafafa;">🔄 再抽一次</button>
+        </div>
+
+        <a href="你的播客链接" class="cta-link">🎧 听听我的播客：荔枝好时</a>
+        <a href="你的店铺链接" class="cta-link">🪵 看看狗狗喜欢的咖啡木</a>
+    </div>
+
+    <script>
+        // 极简数据库
+        const database = {
+            'tired': [ // 累了：推荐高咖啡因/浓郁
+                { coffee: "双份浓缩 (Doppio)", text: "你需要最直接的能量注入。一口闷下去，世界就醒了。", fortune: "宜：打起精神" },
+                { coffee: "红眼咖啡 (Red Eye)", text: "美式加一份浓缩。今天的你，是不可战胜的。", fortune: "宜：攻克难题" },
+                { coffee: "热馥芮白 (Flat White)", text: "绵密的奶泡下是强劲的咖啡芯。温柔而有力。", fortune: "宜：温柔坚定" }
+            ],
+            'annoyed': [ // 烦了：推荐甜/冰/爽
+                { coffee: "冰生椰拿铁", text: "这一口下去，把夏天的风喝进肚子里，把烦恼冲走。", fortune: "宜：及时行乐" },
+                { coffee: "焦糖玛奇朵", text: "生活太苦，咖啡要甜。允许自己稍微放纵一下吧。", fortune: "宜：自我宠爱" },
+                { coffee: "气泡冰美式", text: "像汽水一样炸裂的口感。让大脑里的乱麻瞬间崩开。", fortune: "宜：打破常规" }
+            ],
+            'chill': [ // 佛了：推荐手冲/风味
+                { coffee: "耶加雪菲手冲", text: "慢慢地注水，闻闻花香。时间本来就该浪费在美好的事物上。", fortune: "宜：虚度光阴" },
+                { coffee: "哥伦比亚冷萃", text: "经过12小时的等待，只有顺滑，没有苦涩。耐心会有回报。", fortune: "宜：静候花开" },
+                { coffee: "燕麦拿铁", text: "谷物的香气，大地的味道。平平淡淡才是真。", fortune: "宜：回归本真" }
+            ]
+        };
+
+        function showResult(mood) {
+            // 1. 隐藏首页，显示结果
+            document.getElementById('home').style.display = 'none';
+            document.getElementById('result-card').style.display = 'block';
+
+            // 2. 随机取一个结果
+            const options = database[mood];
+            const randomPick = options[Math.floor(Math.random() * options.length)];
+
+            // 3. 填充内容
+            document.getElementById('fortune').innerText = randomPick.fortune;
+            document.getElementById('coffee').innerText = randomPick.coffee;
+            document.getElementById('text').innerHTML = randomPick.text;
+        }
+    </script>
+</body>
+</html>
